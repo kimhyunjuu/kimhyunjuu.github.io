@@ -1,0 +1,504 @@
+/* Ask Hyuny 웹 버전 스타일.
+ * 색과 글꼴은 Streamlit 앱(my_service/.streamlit/config.toml)의 어두운 보라 테마와 같다.
+ * 캐릭터·추천 짚기·생각 중 링 같은 꾸밈은 my_service/app.py 의 STYLE 을 웹용 클래스 이름으로 옮겼다.
+ */
+
+/* ---------- 색·크기 (테마) ---------- */
+:root {
+  --primary: #7C3AED;
+  --bg: #0F0B1A;
+  --bg2: #1C1630;          /* 입력창·칩·카드 배경 */
+  --text: #ECE8F7;
+  --muted: rgba(236, 232, 247, .6);   /* 작은 설명 글자 (Streamlit caption) */
+  --border: #2E2645;
+  --side-bg: #140F24;
+  --side-bg2: #221B38;
+  --radius: 12px;
+  --side-w: 300px;
+  --main-w: 736px;
+  --font: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--text); font-family: var(--font);
+  font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; }
+button, input, textarea { font: inherit; color: inherit; }
+a { color: #A78BFA; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid #A78BFA; outline-offset: 2px; }
+
+/* Material 아이콘 (Streamlit 의 :material/이름: 과 같은 글꼴) */
+.icon {
+  font-family: "Material Symbols Rounded"; font-weight: normal; font-style: normal;
+  font-size: 1.15em; line-height: 1; letter-spacing: normal; text-transform: none;
+  display: inline-block; white-space: nowrap; direction: ltr; vertical-align: -.2em;
+  -webkit-font-feature-settings: "liga"; font-feature-settings: "liga"; user-select: none;
+}
+
+.caption { color: var(--muted); font-size: .875rem; line-height: 1.5; margin: 0; }
+
+/* ---------- 버튼 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 2.5rem; padding: .25rem .9rem; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  cursor: pointer; text-decoration: none; font-size: 1rem; line-height: 1.4;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.btn:hover { border-color: var(--primary); color: #C4B5FD; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.btn.stretch { width: 100%; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:hover { background: #6D28D9; border-color: #6D28D9; color: #fff; }
+/* 테두리 없이 글처럼 보이는 버튼 (Streamlit tertiary) */
+.btn.tertiary { border: 0; background: none; padding: .15rem .25rem; min-height: 0; }
+.btn.tertiary:hover { color: #A78BFA; }
+/* 작은 빨간 1:1 문의 버튼 */
+.btn.danger {
+  background: #DC2626; border-color: #DC2626; color: #fff; border-radius: 999px;
+  padding: .2rem .8rem; min-height: 0; font-size: .8rem;
+}
+.btn.danger:hover { background: #B91C1C; border-color: #B91C1C; color: #fff; }
+
+/* ---------- 사이드바 ---------- */
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; width: var(--side-w); z-index: 50;
+  background: var(--side-bg); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; padding: 1rem 1.25rem 1.25rem; overflow-y: auto;
+  transition: transform .25s ease;
+}
+.sidebar-top { display: flex; justify-content: flex-end; margin-bottom: .5rem; }
+.sidebar .history { display: flex; flex-direction: column; gap: .15rem; margin-top: .25rem; }
+/* 대화 목록: 버튼이 아니라 글처럼, 왼쪽 정렬, 마우스를 올리면 밝아진다 */
+.history button {
+  display: block; width: 100%; text-align: left; border: 0; background: none; cursor: pointer;
+  padding: .3rem .5rem; border-radius: 8px; color: #CFC8E3;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.history button:hover { background: var(--bg2); color: var(--text); }
+.history button.current { font-weight: 700; color: var(--text); }
+.sidebar hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0 1rem; width: 100%; }
+.sidebar .profile-name { font-weight: 700; margin: 0; }
+.sidebar .links { display: flex; flex-wrap: wrap; gap: .1rem .4rem; margin-top: .4rem; }
+.sidebar .links .btn { font-size: .9rem; }
+.sidebar .site-btn { margin-top: .75rem; }
+.sidebar .inquiry-wrap { margin-top: 1rem; }
+.sidebar-gap { flex: 1 1 auto; min-height: 1rem; }
+
+/* 사이드바를 접었을 때: 밖으로 밀어 두고, 여는 버튼·떠 있는 버튼을 보인다 */
+body.side-closed .sidebar { transform: translateX(-100%); }
+.side-open-btn, .fab-new, .fab-inquiry { display: none; }
+body.side-closed .side-open-btn { display: inline-flex; position: fixed; top: .75rem; left: .75rem; z-index: 40; }
+body.side-closed .fab-new { display: inline-flex; position: fixed; top: .75rem; left: 3.6rem; z-index: 40; }
+body.side-closed .fab-inquiry { display: inline-flex; position: fixed; bottom: 1.25rem; left: 1.25rem; z-index: 40; }
+.fab-new { padding: .25rem .8rem; min-height: 0; background: var(--bg2); }
+.icon-btn {
+  border: 0; background: none; color: var(--muted); cursor: pointer; padding: .3rem; border-radius: 8px;
+  display: inline-flex; align-items: center;
+}
+.icon-btn:hover { color: var(--text); background: var(--bg2); }
+.side-backdrop { display: none; }
+
+/* ---------- 오른쪽 위 언어 토글 (스크롤해도 고정) ---------- */
+.lang-switch {
+  position: fixed; top: .75rem; right: 1.5rem; z-index: 45; display: flex;
+  background: #120E1E; border: 1px solid var(--border); border-radius: .6rem; padding: 2px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
+}
+.lang-switch button {
+  border: 0; background: none; color: var(--muted); cursor: pointer;
+  padding: .15rem .7rem; font-size: .8rem; border-radius: .45rem;
+}
+.lang-switch button:hover { color: var(--text); }
+.lang-switch button[aria-pressed="true"] { background: var(--bg2); color: #C4B5FD; }
+
+/* ---------- 본문 ---------- */
+.main { margin-left: var(--side-w); min-height: 100vh; transition: margin-left .25s ease; }
+body.side-closed .main { margin-left: 0; }
+.wrap { max-width: var(--main-w); margin: 0 auto; padding: 0 1rem; }
+
+/* ---------- 첫 화면 ---------- */
+.landing { padding-top: calc(6rem + 70px); padding-bottom: 3rem; }
+.hero { display: flex; flex-direction: column; align-items: center; gap: 32px; text-align: center; }
+.hero h1 { font-size: 3.6rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; margin: 0; }
+.hero .desc { color: #CFC8E3; font-size: 1.05rem; line-height: 1.7; margin: 0; }
+.hero .desc strong { color: var(--text); }
+.hero-sub { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.hero .note { color: #8E86A8; font-size: .8rem; line-height: 1.5; margin: 0; }
+.ask-col { position: relative; margin-top: calc(1rem - 12px); display: flex; flex-direction: column; gap: .5rem; }
+
+@keyframes hyuny-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 입력창 ---------- */
+.ask-form {
+  display: flex; align-items: flex-end; gap: .5rem; background: var(--bg2);
+  border: 1px solid var(--border); border-radius: 1.25rem; padding: .45rem .45rem .45rem 1rem;
+  transition: border-color .15s;
+}
+.ask-form:focus-within { border-color: var(--primary); }
+.ask-form textarea {
+  flex: 1; border: 0; background: none; resize: none; outline: none; padding: .45rem 0;
+  max-height: 10rem; line-height: 1.5; min-height: 1.5rem;
+}
+.ask-form textarea::placeholder { color: rgba(236, 232, 247, .45); }
+.ask-form .send {
+  flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--primary); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+}
+.ask-form .send:disabled { background: var(--border); color: var(--muted); cursor: default; }
+
+/* ---------- 추천 질문 칩 ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.chip {
+  display: inline-flex; align-items: center; gap: .35rem; cursor: pointer;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 999px;
+  padding: .45rem 1rem; color: var(--text); font-size: .9rem;
+  transition: background .15s ease, border-color .15s ease;
+  animation: hyuny-fade .35s ease-out backwards;
+}
+.chip:hover { background: #2A2245; border-color: var(--primary); }
+.chip:disabled { opacity: .5; cursor: default; }
+
+/* ---------- 캐릭터 Hyuny (첫 화면) ---------- */
+@keyframes hyuny-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes hyuny-hop {
+  0% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(2px) scale(1.12, .88); }
+  50% { transform: translateY(-16px) scale(.94, 1.08); }
+  75% { transform: translateY(0) scale(1.06, .94); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes hyuny-twinkle { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes hyuny-pulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+
+/* 입력창 묶음 바깥 왼쪽에 띄운다 (자리를 차지하지 않아서 입력창 폭이 줄지 않는다) */
+.mascot {
+  position: absolute; left: -92px; top: 58px; width: 80px; padding-top: 24px;
+  display: flex; flex-direction: column; align-items: center; z-index: 1;
+}
+/* 캐릭터 = 360° 회전 스프라이트(24컷 가로 한 줄). 보이는 컷은 mascot.js 가 background-position 으로 고른다 */
+.hyuny-sprite {
+  width: 80px; aspect-ratio: 312 / 360; background: url(../assets/hyuny_spin.webp) 0 0 / 2400% 100% no-repeat;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+/* 캐릭터 뒤 은은한 보라 빛 */
+.mascot::before {
+  content: ""; position: absolute; left: 50%; top: 60%; width: 110px; height: 110px;
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(124, 58, 237, .28) 0%, rgba(124, 58, 237, 0) 70%);
+}
+.mascot .hyuny-sprite {
+  animation: hyuny-bob 3s ease-in-out infinite; transform-origin: 50% 100%;
+  filter: drop-shadow(0 10px 18px rgba(124, 58, 237, .45)); cursor: pointer; position: relative;
+  border: 0; padding: 0; background-color: transparent;
+}
+.mascot:hover .hyuny-sprite { animation: hyuny-hop .6s ease-out; }
+/* 머리 위 반짝이 ✦ */
+.mascot::after {
+  content: "✦"; position: absolute; top: 0; left: 50%; margin-left: -.5rem;
+  color: #E9DFFF; font-size: 1.1rem; pointer-events: none; z-index: 1;
+  animation: hyuny-twinkle 2.4s ease-in-out infinite;
+}
+.mascot.hyuny-away::before, .mascot.hyuny-away::after { visibility: hidden; }
+
+/* 말풍선: 입력창 왼쪽 선에 맞춰 바로 위에. 아래 왼쪽에 꼬리 */
+.hyuny-bubble {
+  position: relative; align-self: flex-start; display: inline-block; background: #2A2245; border: 1px solid #6D4FC2;
+  border-radius: 12px; padding: .5rem 1rem; color: var(--text); font-size: .95rem; line-height: 1.4;
+  white-space: nowrap; margin: 0 0 10px; animation: hyuny-fade .5s ease-out backwards .3s;
+  box-shadow: 0 0 18px rgba(124, 58, 237, .25);
+}
+.hyuny-bubble::after {
+  content: ""; position: absolute; left: 18px; bottom: -6px; width: 10px; height: 10px;
+  background: #2A2245; border-right: 1px solid #6D4FC2; border-bottom: 1px solid #6D4FC2;
+  transform: rotate(45deg);
+}
+.hyuny-bubble span { color: #A78BFA; }
+.hyuny-bubble-m { display: none; }
+
+/* ---------- 캐릭터 확대 무대 (mascot.js 가 만든다) ---------- */
+.hyuny-stage { position: fixed; inset: 0; z-index: 1000; cursor: zoom-out; }
+.hyuny-big { position: absolute; will-change: transform; }
+.hyuny-big-glow {
+  position: absolute; left: 50%; top: 52%; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(124, 58, 237, .38) 0%, rgba(124, 58, 237, 0) 68%);
+  animation: hyuny-pulse 2.4s ease-in-out infinite;
+}
+.hyuny-big-shadow {
+  position: absolute; left: 20%; width: 60%; bottom: -5%; height: 9%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(8, 5, 16, .75), rgba(8, 5, 16, 0));
+}
+.hyuny-body { position: relative; transform-origin: 50% 100%; will-change: transform; }
+.hyuny-big .hyuny-sprite { width: 100%; cursor: grab; filter: drop-shadow(0 18px 32px rgba(124, 58, 237, .5)); }
+.hyuny-big .hyuny-sprite.grabbing { cursor: grabbing; }
+.hyuny-say {
+  position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 0); margin-bottom: 6px;
+  background: #2A2245; border: 1px solid #6D4FC2; border-radius: 12px; padding: .45rem .95rem;
+  color: var(--text); font-size: 1rem; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 0 18px rgba(124, 58, 237, .3); opacity: 0; transition: opacity .2s, transform .2s;
+}
+.hyuny-say.on { opacity: 1; transform: translate(-50%, -6px); }
+.hyuny-hint {
+  position: absolute; left: 50%; top: calc(100% + 1.6rem); transform: translateX(-50%); color: #B5ADCC;
+  font-size: .8rem; white-space: nowrap; pointer-events: none; animation: hyuny-fade .4s ease-out backwards .5s;
+  background: rgba(18, 14, 30, .85); border-radius: 999px; padding: .25rem .8rem;
+}
+.hyuny-spark { position: absolute; left: 50%; top: 50%; pointer-events: none; font-size: 1.2rem; color: #E9DFFF; }
+
+/* ---------- 대화 화면 ---------- */
+.chat { padding-top: 4.5rem; padding-bottom: 12rem; }
+.msg { display: flex; gap: .75rem; padding: 1rem; border-radius: var(--radius); margin-bottom: .25rem; }
+.msg.user { background: rgba(28, 22, 48, .7); }
+.avatar { flex: none; width: 2rem; height: 2rem; border-radius: 50%; object-fit: cover; }
+/* Hyuny 답변의 아바타는 어두운 원 안에 넣는다 (링이 들어갈 자리 4px) */
+.msg.assistant .avatar { padding: 4px; background: var(--bg2); object-fit: contain; }
+.msg-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
+.msg-body > :empty { display: none; }
+
+/* 답변 글 (마크다운) */
+.md { overflow-wrap: anywhere; }
+.md p { margin: 0 0 .75rem; }
+.md ul { margin: 0 0 .75rem; padding-left: 1.4rem; }
+.md li { margin: .15rem 0; }
+.md > :last-child { margin-bottom: 0; }
+.md strong { font-weight: 700; }
+
+/* 생각 중(어려운 질문)일 때만: 아바타 테두리에 보라색 호가 천천히 돌고 은은하게 빛난다 */
+@property --hyuny-ring { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes hyuny-spin { to { --hyuny-ring: 360deg; } }
+.msg.thinking .avatar {
+  background:
+    radial-gradient(closest-side, var(--bg2) 76%, transparent 79%),
+    conic-gradient(from var(--hyuny-ring), #7C3AED 0deg 100deg, rgba(124, 58, 237, .12) 130deg 360deg);
+  box-shadow: 0 0 12px rgba(124, 58, 237, .55);
+  animation: hyuny-spin 1.6s linear infinite;
+}
+
+/* 생각 중 표시: 쉬운 질문은 스피너 한 줄, 어려운 질문은 단계가 나오는 상자 */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 1rem; height: 1rem; border-radius: 50%; flex: none;
+  border: 2px solid rgba(167, 139, 250, .25); border-top-color: #A78BFA; animation: spin .8s linear infinite;
+}
+.searching { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .95rem; }
+.status { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.status-head { display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; font-size: .95rem; }
+.status-steps { list-style: none; margin: 0; padding: 0 1rem .8rem 2.6rem; display: flex; flex-direction: column; gap: .35rem; }
+.status-steps li { animation: hyuny-fade .3s ease-out; font-size: .95rem; }
+
+/* ---------- 툴 카드: 한 줄에 2개 ---------- */
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.tool-card {
+  display: flex; align-items: center; gap: .9rem; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: .9rem 1rem;
+}
+.tool-card svg { flex: none; }
+.tool-name { margin: 0; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
+.badge {
+  font-weight: 500; font-size: .75rem; color: #C4B5FD; background: rgba(139, 92, 246, .18);
+  border-radius: 6px; padding: .05rem .45rem;
+}
+
+/* ---------- 근거 작품: 3개씩 한 줄, 카드마다 사진 + 제목 ---------- */
+.sources { display: flex; flex-direction: column; gap: .5rem; }
+.src-row {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto;
+  column-gap: 1rem; row-gap: .25rem; align-items: start;
+}
+/* 카드 = 사진 + 제목. subgrid 로 같은 줄 카드들의 제목 위치를 맞춘다 (사진 높이가 달라도) */
+.src-card { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+.src-row.has-pick { margin-top: 42px; }
+.thumb { position: relative; display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; }
+.thumb img {
+  display: block; width: 100%; border-radius: 8px;
+  transition: filter .2s, transform .2s;
+}
+.thumb:hover img { filter: brightness(1.12); transform: translateY(-2px); }
+.src-title { justify-content: flex-start; text-align: left; font-size: .95rem; align-items: flex-start; }
+.src-title .icon { margin-top: .15em; }
+
+/* ---------- 답변 아래 바로가기 버튼 ---------- */
+.more { display: flex; flex-direction: column; gap: .75rem; }
+.more-links { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; }
+.link-wrap { position: relative; }
+
+/* ---------- 추천 짚기: 추천 1순위 카드(또는 인스타그램 버튼) 위로 Hyuny 가 빼꼼 + 콕콕 ---------- */
+.pick { position: relative; overflow: visible; }
+.pick .thumb img {
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px #8B5CF6, 0 0 0 4px rgba(167, 139, 250, .25), 0 0 26px rgba(124, 58, 237, .45);
+}
+.link-wrap.pick { margin-top: 34px; }
+.link-wrap.pick .btn { border-color: #8B5CF6; box-shadow: 0 0 18px rgba(124, 58, 237, .45); }
+/* 몸통 아래 평평한 선(그림 높이의 84%)을 대상 윗변에 맞춘다 → 양손이 윗변에 얹힌 모양 */
+.hyuny-peek {
+  position: absolute; top: 0; right: 9%; width: 72px; transform: translateY(-84%); pointer-events: none; z-index: 2;
+  transition: transform .45s cubic-bezier(.34, 1.56, .64, 1);
+}
+.link-wrap .hyuny-peek { width: 54px; right: 8px; }
+.pick:hover .hyuny-peek { transform: translateY(calc(-84% - 5px)); }
+.hyuny-peek img {
+  display: block; width: 100%; filter: drop-shadow(0 4px 10px rgba(124, 58, 237, .45));
+  animation: hyuny-poke 3.5s ease-in-out infinite;
+}
+.hyuny-peek-ripple {
+  position: absolute; left: 86%; top: 84%; width: 16px; height: 16px; margin: -8px 0 0 -8px;
+  border-radius: 50%; border: 2px solid #A78BFA; opacity: 0; animation: hyuny-ripple 3.5s ease-out infinite;
+}
+.hyuny-peek-say {
+  position: absolute; left: 100%; bottom: 64%; margin-left: 4px; white-space: nowrap;
+  background: #2A2245; border: 1px solid #6D4FC2; border-radius: 10px; padding: .22rem .65rem;
+  color: var(--text); font-size: .8rem; line-height: 1.4; box-shadow: 0 0 14px rgba(124, 58, 237, .3);
+}
+.hyuny-peek-say::after {
+  content: ""; position: absolute; left: 8px; bottom: -5px; width: 8px; height: 8px; background: #2A2245;
+  border-right: 1px solid #6D4FC2; border-bottom: 1px solid #6D4FC2; transform: rotate(45deg);
+}
+.hyuny-peek-say span { color: #A78BFA; }
+@keyframes hyuny-poke {
+  0%, 62%, 100% { transform: translateY(0); } 68% { transform: translateY(3px); } 74% { transform: translateY(0); }
+  80% { transform: translateY(3px); } 86% { transform: translateY(0); }
+}
+@keyframes hyuny-ripple {
+  0%, 66% { opacity: 0; transform: scale(.3); } 68% { opacity: .9; transform: scale(.4); }
+  92%, 100% { opacity: 0; transform: scale(2.6); }
+}
+
+/* ---------- 대화 화면 아래: 추천 칩 + 입력창 (화면 맨 아래 고정) ---------- */
+.bottom {
+  position: fixed; left: var(--side-w); right: 0; bottom: 0; z-index: 30;
+  background: linear-gradient(to bottom, rgba(15, 11, 26, 0), var(--bg) 1.5rem);
+  padding: 1.5rem 0 1.25rem; transition: left .25s ease;
+}
+body.side-closed .bottom { left: 0; }
+.bottom .chips { justify-content: flex-start; margin-bottom: .75rem; }
+
+/* ---------- 팝업 ---------- */
+body.modal-open { overflow: hidden; }
+/* 작품 상세: 이미지 그 자체인 전체 화면 팝업 (아래로 스크롤해서 본다) */
+.detail-modal { position: fixed; inset: 0; z-index: 900; background: #000; overflow-y: auto; }
+.detail-modal img { display: block; width: 100%; }
+.detail-modal .video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.detail-modal iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.detail-close {
+  position: fixed; top: 16px; right: 24px; z-index: 910; width: 40px; height: 40px; border-radius: 50%;
+  border: 0; background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.detail-close:hover { background: rgba(0, 0, 0, .8); }
+
+/* 1:1 문의: 화면 정가운데, 뒤 배경은 검정 60% */
+.dialog-backdrop {
+  position: fixed; inset: 0; z-index: 900; background: rgba(0, 0, 0, .6);
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+.dialog {
+  width: min(500px, 100%); max-height: calc(100vh - 2rem); overflow-y: auto;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 1.5rem; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); animation: hyuny-fade .2s ease-out;
+}
+.dialog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
+.dialog-head h2 { margin: 0; font-size: 1.4rem; font-weight: 700; }
+.field { display: flex; flex-direction: column; gap: .35rem; margin-top: 1rem; }
+.field label { font-size: .875rem; }
+.field input, .field textarea {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+  padding: .55rem .75rem; outline: none;
+}
+.field input:focus, .field textarea:focus { border-color: var(--primary); }
+.field input:disabled { opacity: .6; }
+.field textarea { resize: vertical; min-height: 140px; }
+.dialog .btn.primary { margin-top: 1.25rem; }
+
+/* ---------- 반응형 ---------- */
+/* 태블릿·좁은 창: 캐릭터가 들어갈 왼쪽 칸을 비우고 그 안에 넣는다. 칩은 왼쪽 정렬 */
+@media (max-width: 1279px) {
+  .ask-col { padding-left: 104px; }
+  .mascot { left: 0; }
+  .landing .chips { justify-content: flex-start; }
+}
+/* 사이드바는 좁은 화면에서 본문 위에 겹쳐 열린다 (뒤는 어둡게) */
+@media (max-width: 900px) {
+  .main, body.side-closed .main { margin-left: 0; }
+  .bottom, body.side-closed .bottom { left: 0; }
+  body:not(.side-closed) .side-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 49; background: rgba(0, 0, 0, .5);
+  }
+}
+/* 휴대폰: 캐릭터 → 제목·설명 → 칩 순서로 가운데에 쌓고, 입력창은 화면 아래에 고정 */
+@media (max-width: 640px) {
+  .landing { padding-top: 3.5rem; padding-bottom: 7rem; display: flex; flex-direction: column; }
+  .landing .ask-col { display: contents; }
+  .landing .mascot {
+    order: -1; position: relative; left: auto; top: auto; width: 124px; margin: 44px auto 1rem; align-self: center;
+  }
+  .landing .mascot .hyuny-sprite { width: 124px; }
+  .landing .mascot::before { width: 170px; height: 170px; }
+  .landing .mascot::after { font-size: 1.3rem; margin-left: -.65rem; }
+  .landing .hero { order: 1; }
+  .landing .chips { order: 2; justify-content: center; margin-top: 1.5rem; }
+  .hero h1 { font-size: 3rem; }
+  .hero .desc { font-size: .95rem; word-break: keep-all; }
+  .hyuny-bubble-d { display: none; }
+  .hyuny-bubble-m { display: block; position: absolute; left: 58px; top: -40px; z-index: 2; font-size: .85rem; }
+  .landing .ask-form { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 30; }
+  body.side-closed .fab-inquiry { display: none; }
+  .tools { grid-template-columns: 1fr; }
+  /* 한 줄에 카드 하나: 사진 바로 아래 제목, 추천 카드 위에는 빼꼼 Hyuny 자리를 띄운다 */
+  .src-row { display: flex; flex-direction: column; gap: 1rem; }
+  .src-row.has-pick { margin-top: 0; }
+  .src-card { display: flex; flex-direction: column; gap: .25rem; }
+  .src-card:has(.pick) { margin-top: 42px; }
+  .src-row .pick .hyuny-peek-say { left: auto; right: 100%; margin: 0 4px 0 0; }
+  .src-row .pick .hyuny-peek-say::after { left: auto; right: 8px; }
+  .msg { padding: .75rem .25rem; }
+  .lang-switch { right: .75rem; }
+  /* 언어 토글과 겹치지 않게 '새 대화'는 아이콘만 */
+  .fab-new .fab-label { display: none; }
+  .fab-new { padding: .3rem .45rem; }
+  /* 대화 화면 아래 칩: 여러 줄로 답변을 가리지 않게 한 줄로 두고 옆으로 밀어서 본다 */
+  .bottom .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px .6rem; padding: 0 16px; }
+  .bottom .chips::-webkit-scrollbar { display: none; }
+  .bottom .chip { flex: none; }
+}
+
+/* 움직임 줄이기 설정을 켠 사용자: 애니메이션 없이 */
+@media (prefers-reduced-motion: reduce) {
+  .mascot .hyuny-sprite, .mascot:hover .hyuny-sprite, .mascot::before, .mascot::after,
+  .hyuny-bubble, .hyuny-big-glow, .hyuny-hint, .hyuny-peek img, .chip, .status-steps li, .dialog { animation: none !important; }
+  .hyuny-peek-ripple { display: none; }
+  .hyuny-peek, .pick:hover .hyuny-peek { transition: none; transform: translateY(-84%); }
+  .msg.thinking .avatar {
+    animation: none;
+    background: radial-gradient(closest-side, var(--bg2) 76%, transparent 79%), rgba(124, 58, 237, .7);
+  }
+  .sidebar, .main, .bottom { transition: none; }
+}
+
+/* ---------- 작은 창 모드 (포트폴리오 사이트의 채팅창 안, ?embed=1) ----------
+ * 창이 좁아서 위의 휴대폰용 규칙이 함께 적용된다. 여기서는 사이드바·문의 버튼을 빼고 첫 화면을 더 작게 만든다. */
+.embed .sidebar, .embed .side-backdrop, .embed .side-open-btn, .embed .fab-inquiry { display: none !important; }
+.embed .main, .embed .bottom { margin-left: 0; left: 0; }
+.embed body.side-closed .fab-new { left: .75rem; }
+.embed .landing { padding-top: 2.5rem; }
+.embed .landing .mascot { width: 96px; margin: 36px auto .5rem; }
+.embed .landing .mascot .hyuny-sprite { width: 96px; }
+.embed .landing .mascot::before { width: 130px; height: 130px; }
+.embed .hero { gap: 12px; }
+.embed .hero h1 { font-size: 2.2rem; }
+.embed .hero .desc { font-size: .85rem; }
+.embed .hero .note { display: none; }
+.embed .landing .chips { margin-top: 1rem; }
+
+/* 좁은 화면(휴대폰·작은 창): 위에 떠 있는 '새 대화'·언어 버튼 뒤로 글자가 비치지 않게 배경 띠를 깐다 */
+@media (max-width: 640px) {
+  body::before {
+    content: ""; position: fixed; top: 0; left: 0; right: 0; height: 60px; z-index: 35; pointer-events: none;
+    background: linear-gradient(to bottom, var(--bg) 85%, rgba(15, 11, 26, 0));
+  }
+}

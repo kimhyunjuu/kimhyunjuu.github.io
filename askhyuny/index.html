@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask Hyuny</title>
+  <meta name="description" content="디자이너 Hyun 의 포트폴리오 어시스턴트 Hyuny 에게 프로젝트, 역할, 사용 툴을 물어보세요.">
+  <meta name="theme-color" content="#0F0B1A">
+  <link rel="icon" href="assets/avatar_hyuny.png">
+  <!-- 글꼴: Noto Sans KR (본문), Material Symbols Rounded (아이콘) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 사이드바: 새 대화, 오늘 한 대화 목록, 프로필, 링크, 1:1 문의 (app.js 가 채운다) -->
+  <aside class="sidebar" id="sidebar" aria-label="사이드바"></aside>
+  <div class="side-backdrop" id="side-backdrop"></div>
+
+  <!-- 사이드바를 접었을 때만 보이는 버튼 -->
+  <button class="icon-btn side-open-btn" id="side-open" type="button"><span class="icon">keyboard_double_arrow_right</span></button>
+  <button class="btn fab-new" id="fab-new" type="button"></button>
+  <button class="btn danger fab-inquiry" id="fab-inquiry" type="button"></button>
+
+  <!-- 오른쪽 위 언어 토글 -->
+  <div class="lang-switch" id="lang-switch" role="group"></div>
+
+  <main class="main" id="main">
+    <!-- 첫 화면: 제목, 설명, 캐릭터, 입력창, 추천 질문 -->
+    <section class="landing wrap" id="landing"></section>
+    <!-- 대화 화면 -->
+    <section class="chat wrap" id="chat" hidden>
+      <div id="messages" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- 대화 화면 아래: 아직 안 물어본 추천 질문 + 입력창 -->
+  <div class="bottom" id="bottom" hidden>
+    <div class="wrap" id="bottom-inner"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/mock_ai.js"></script>
+  <script src="js/mascot.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
